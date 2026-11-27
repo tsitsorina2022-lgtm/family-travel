@@ -7,12 +7,13 @@ import psycopg
 from psycopg import sql
 from psycopg.rows import dict_row
 from dotenv import load_dotenv
+
 from flask import (
     Flask,
     request,
     redirect,
     url_for,
-    render_template_string,
+    render_template,
     abort,
     session,
 )
@@ -164,16 +165,13 @@ def get_config(table):
 
 def sql_columns(names):
     return sql.SQL(", ").join(
-        sql.Identifier(name)
-        for name in names
+        sql.Identifier(name) for name in names
     )
 
 
 def sql_primary_key(names):
     return sql.SQL(" AND ").join(
-        sql.SQL("{} = %s").format(
-            sql.Identifier(name)
-        )
+        sql.SQL("{} = %s").format(sql.Identifier(name))
         for name in names
     )
 
@@ -295,7 +293,7 @@ def get_display_maps(options):
 
 
 # ==========================================
-# ОБРАБОТКА ОШИБОК
+# ОБРАБОТКА ОШИБОК БАЗЫ
 # ==========================================
 
 def database_error(error):
@@ -355,1082 +353,15 @@ def inject_helpers():
 
 
 # ==========================================
-# HTML + CSS
-# ==========================================
-
-HTML = """
-<!DOCTYPE html>
-<html lang="ru">
-
-<head>
-<meta charset="UTF-8">
-
-<meta name="viewport"
-      content="width=device-width, initial-scale=1">
-
-<title>Family Travel — Семейные путешествия</title>
-
-<style>
-
-/* ОСНОВНЫЕ СТИЛИ */
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    font-size: 14px;
-    color: #242424;
-    background: #f5f5f5;
-}
-
-a {
-    text-decoration: none;
-}
-
-button,
-input,
-select {
-    font-family: inherit;
-}
-
-/* ШАПКА */
-
-header {
-    background: #1e1e22;
-    padding: 20px 5%;
-    color: white;
-}
-
-.header-inner {
-    max-width: 1200px;
-    margin: auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-}
-
-.logo {
-    font-size: 23px;
-    font-weight: bold;
-    color: white;
-}
-
-.logo span {
-    color: #ffcc00;
-}
-
-.header-description {
-    color: #aaaaaa;
-    font-size: 12px;
-}
-
-/* НАВИГАЦИЯ */
-
-nav {
-    background: #29292e;
-    padding: 10px 5%;
-}
-
-.nav-inner {
-    max-width: 1200px;
-    margin: auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-}
-
-nav a {
-    color: #eeeeee;
-    font-size: 13px;
-    display: inline-block;
-    padding: 9px 12px;
-    border-radius: 7px;
-}
-
-nav a:hover,
-nav a.active {
-    background: #414147;
-    color: white;
-}
-
-/* ГЛАВНАЯ */
-
-.hero {
-    background: #1e1e22;
-    color: white;
-    padding: 45px 20px 65px;
-    text-align: center;
-}
-
-.hero h1 {
-    font-size: 34px;
-    margin: 0 0 12px;
-}
-
-.hero p {
-    color: #aaaaaa;
-    font-size: 15px;
-    margin-bottom: 35px;
-}
-
-/* КАТЕГОРИИ */
-
-.categories {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 22px;
-    margin-bottom: 35px;
-}
-
-.category {
-    color: white;
-    text-align: center;
-    font-size: 13px;
-}
-
-.category-icon {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 65px;
-    height: 60px;
-    background: #33333a;
-    border-radius: 12px;
-    margin: 0 auto 10px;
-    font-size: 25px;
-}
-
-.category:hover .category-icon {
-    background: #45454d;
-}
-
-/* ПОИСК */
-
-.search-box {
-    max-width: 850px;
-    margin: auto;
-    display: flex;
-    align-items: stretch;
-    background: #34343a;
-    border-radius: 35px;
-    padding: 6px;
-    gap: 8px;
-}
-
-.search-box input {
-    flex: 1;
-    min-width: 0;
-    border: none;
-    outline: none;
-    background: transparent;
-    color: white;
-    font-size: 15px;
-    padding: 15px 22px;
-}
-
-.search-box input::placeholder {
-    color: #aaaaaa;
-}
-
-/* ЕДИНЫЙ СТИЛЬ КНОПОК */
-
-.btn,
-.search-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: #ffcc00;
-    color: #171717;
-    border: none;
-    border-radius: 30px;
-    padding: 12px 24px;
-    min-height: 44px;
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background 0.2s ease;
-}
-
-.btn:hover,
-.search-button:hover {
-    background: #f0b900;
-    color: #171717;
-}
-
-.btn-edit {
-    background: #ffcc00;
-    color: #171717;
-}
-
-.btn-delete {
-    background: #ffcc00;
-    color: #a12a2a;
-}
-
-.btn-delete:hover {
-    background: #f0b900;
-    color: #a12a2a;
-}
-
-.btn-back {
-    background: #eeeeee;
-    color: #333333;
-}
-
-.btn-back:hover {
-    background: #dddddd;
-    color: #333333;
-}
-
-.actions .btn {
-    padding: 9px 18px;
-    min-height: 38px;
-    font-size: 13px;
-}
-
-.actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    align-items: center;
-}
-
-.actions form {
-    margin: 0;
-}
-
-/* ОСНОВНОЕ СОДЕРЖИМОЕ */
-
-main {
-    max-width: 1200px;
-    margin: 35px auto;
-    padding: 0 20px;
-}
-
-h2 {
-    font-size: 24px;
-    margin: 0 0 22px;
-}
-
-h3 {
-    font-size: 18px;
-    margin: 0 0 12px;
-}
-
-.panel {
-    background: white;
-    border: 1px solid #e2e2e2;
-    border-radius: 12px;
-    padding: 23px;
-    margin-bottom: 20px;
-}
-
-/* КАРТОЧКИ ПОЕЗДОК */
-
-.trip-grid {
-    display: grid;
-    grid-template-columns:
-        repeat(auto-fit, minmax(280px, 1fr));
-    gap: 20px;
-}
-
-.trip-card {
-    background: white;
-    border: 1px solid #dddddd;
-    border-radius: 12px;
-    overflow: hidden;
-}
-
-.trip-image {
-    height: 220px;
-    color: white;
-    padding: 25px;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    background-color: #316e82;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-.trip-image.abkhazia {
-    background-color: #477c6f;
-}
-
-.trip-image h3 {
-    color: white;
-    font-size: 23px;
-    margin: 0;
-    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
-}
-
-.trip-info {
-    padding: 20px;
-}
-
-.trip-info p {
-    color: #555555;
-    margin: 0 0 12px;
-}
-
-.trip-info .btn {
-    margin-top: 8px;
-}
-
-/* ТАБЛИЦЫ */
-
-.page-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    flex-wrap: wrap;
-    margin-bottom: 22px;
-}
-
-.page-top h2 {
-    margin: 0;
-}
-
-.table-wrap {
-    width: 100%;
-    overflow-x: auto;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: white;
-}
-
-th,
-td {
-    border: 1px solid #dddddd;
-    padding: 12px;
-    text-align: left;
-    white-space: nowrap;
-}
-
-th {
-    background: #f1f1f1;
-    font-weight: 600;
-}
-
-tbody tr:nth-child(even) {
-    background: #fafafa;
-}
-
-tbody tr:hover {
-    background: #f5f5f5;
-}
-
-/* ФОРМЫ */
-
-.form-panel {
-    max-width: 650px;
-}
-
-.field {
-    margin-bottom: 18px;
-}
-
-label {
-    display: block;
-    margin-bottom: 7px;
-    font-weight: 600;
-}
-
-.field input,
-.field select {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #bbbbbb;
-    border-radius: 7px;
-    font-size: 14px;
-    background: white;
-}
-
-.field input:focus,
-.field select:focus {
-    outline: none;
-    border-color: #e0b500;
-    box-shadow: 0 0 0 3px #ffcc0030;
-}
-
-.form-actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 22px;
-}
-
-/* ОШИБКИ */
-
-.error {
-    background: #ffeded;
-    color: #a52c2c;
-    border: 1px solid #f1cccc;
-    border-radius: 8px;
-    padding: 15px;
-    margin-bottom: 20px;
-}
-
-/* ДЕТАЛИ ПОЕЗДКИ */
-
-.detail-grid {
-    display: grid;
-    grid-template-columns:
-        repeat(auto-fit, minmax(280px, 1fr));
-    gap: 20px;
-}
-
-.detail-grid ul {
-    padding-left: 20px;
-}
-
-.detail-grid li {
-    margin-bottom: 12px;
-}
-
-.detail-grid small {
-    display: block;
-    color: #777777;
-    margin-top: 4px;
-}
-
-/* МОБИЛЬНАЯ ВЕРСИЯ */
-
-@media (max-width: 700px) {
-    .header-description {
-        display: none;
-    }
-
-    .hero {
-        padding: 35px 15px 45px;
-    }
-
-    .hero h1 {
-        font-size: 26px;
-    }
-
-    .categories {
-        gap: 12px;
-    }
-
-    .category-icon {
-        width: 54px;
-        height: 52px;
-    }
-
-    .search-box {
-        flex-direction: column;
-        border-radius: 15px;
-    }
-
-    .search-button {
-        width: 100%;
-    }
-
-    main {
-        margin: 22px auto;
-        padding: 0 12px;
-    }
-
-    .panel {
-        padding: 15px;
-    }
-
-    .page-top {
-        align-items: flex-start;
-    }
-}
-
-</style>
-</head>
-
-<body>
-
-<!-- ШАПКА -->
-
-<header>
-    <div class="header-inner">
-        <a href="{{ url_for('home') }}" class="logo">
-            <span>●</span> Family Travel
-        </a>
-
-        <div class="header-description">
-            Планирование семейных поездок
-        </div>
-    </div>
-</header>
-
-<!-- НАВИГАЦИЯ -->
-
-<nav>
-    <div class="nav-inner">
-
-        <a href="{{ url_for('home') }}"
-           class="{{ 'active' if page == 'home' else '' }}">
-            Главная
-        </a>
-
-        {% for name, config in tables.items() %}
-        <a href="{{ url_for('list_records', table=name) }}"
-           class="{{ 'active' if current_table == name else '' }}">
-            {{ config.title }}
-        </a>
-        {% endfor %}
-
-    </div>
-</nav>
-
-<!-- ГЛАВНАЯ СТРАНИЦА -->
-
-{% if page == "home" %}
-
-<section class="hero">
-
-    <h1>Планируем путешествия вместе</h1>
-
-    <p>
-        Поездки, участники и интересные места
-        в одном приложении
-    </p>
-
-    <div class="categories">
-
-        <a href="{{ url_for('list_records', table='trips') }}"
-           class="category">
-            <span class="category-icon">✈</span>
-            Поездки
-        </a>
-
-        <a href="{{ url_for('list_records', table='users') }}"
-           class="category">
-            <span class="category-icon">♙</span>
-            Участники
-        </a>
-
-        <a href="{{ url_for('list_records', table='places') }}"
-           class="category">
-            <span class="category-icon">⌖</span>
-            Места
-        </a>
-
-        <a href="{{ url_for('list_records', table='lodgings') }}"
-           class="category">
-            <span class="category-icon">▣</span>
-            Гостиницы
-        </a>
-
-        <a href="{{ url_for('list_records', table='eateries') }}"
-           class="category">
-            <span class="category-icon">☕</span>
-            Питание
-        </a>
-
-    </div>
-
-    <form class="search-box"
-          method="GET"
-          action="{{ url_for('home') }}">
-
-        <input
-            type="search"
-            name="q"
-            value="{{ search }}"
-            placeholder="Найти поездку или место..."
-            aria-label="Поиск поездок и мест">
-
-        <button type="submit" class="search-button">
-            Найти
-        </button>
-
-    </form>
-
-</section>
-
-<main>
-
-    {% if search %}
-        <h2>Результаты поиска: {{ search }}</h2>
-    {% else %}
-        <h2>Наши семейные поездки</h2>
-    {% endif %}
-
-    <div class="trip-grid">
-
-        {% for trip in trips %}
-
-        <div class="trip-card">
-
-            <!-- ФОТОГРАФИИ СОЧИ И АБХАЗИИ -->
-
-            {% set is_abkhazia = 'Абхаз' in trip.title %}
-
-            <div
-                class="trip-image
-                {{ 'abkhazia' if is_abkhazia else '' }}"
-                style="
-                    background-image:
-                        linear-gradient(
-                            rgba(0, 0, 0, 0.10),
-                            rgba(0, 0, 0, 0.65)
-                        ),
-                        url('{{ url_for(
-                            'static',
-                            filename='images/abkhazia.png'
-                            if is_abkhazia
-                            else 'images/sochi.png'
-                        ) }}');
-                ">
-
-                <h3>{{ trip.title }}</h3>
-
-            </div>
-
-            <div class="trip-info">
-
-                <p>
-                    Даты:
-                    {{ format_display(trip.starts_on) }}
-                    —
-                    {{ format_display(trip.ends_on) }}
-                </p>
-
-                <p>
-                    Участников: {{ trip.members }}
-                </p>
-
-                <a class="btn"
-                   href="{{ url_for(
-                       'trip_detail',
-                       trip_id=trip.id
-                   ) }}">
-                    Подробнее о поездке
-                </a>
-
-            </div>
-
-        </div>
-
-        {% else %}
-        <div class="panel">
-            Поездки не найдены.
-        </div>
-        {% endfor %}
-
-    </div>
-
-    {% if search %}
-    <div class="panel" style="margin-top:22px">
-
-        <h3>Найденные места</h3>
-
-        {% for place in places %}
-        <p>
-            <b>{{ place.name }}</b>
-            — {{ place.city }}
-        </p>
-        {% else %}
-        <p>Места не найдены.</p>
-        {% endfor %}
-
-    </div>
-    {% endif %}
-
-</main>
-
-<!-- ДЕТАЛЬНАЯ СТРАНИЦА ПОЕЗДКИ -->
-
-{% elif page == "detail" %}
-
-<main>
-
-    <a class="btn btn-back"
-       href="{{ url_for('home') }}">
-        Назад к поездкам
-    </a>
-
-    <div class="panel" style="margin-top:22px">
-
-        <h2>{{ trip.title }}</h2>
-
-        <p>
-            {{ format_display(trip.starts_on) }}
-            —
-            {{ format_display(trip.ends_on) }}
-        </p>
-
-    </div>
-
-    <div class="detail-grid">
-
-        <div class="panel">
-            <h3>Участники поездки</h3>
-
-            <ul>
-                {% for person in members %}
-                <li>
-                    {{ person.name }}
-                    <small>{{ person.role }}</small>
-                </li>
-                {% else %}
-                <li>Участники не добавлены</li>
-                {% endfor %}
-            </ul>
-        </div>
-
-        <div class="panel">
-            <h3>Места посещения</h3>
-
-            <ul>
-                {% for visit in visits %}
-                <li>
-                    {{ visit.name }}
-                    <small>
-                        {{ format_display(visit.visited_on) }}
-                        — {{ visit.city }}
-                    </small>
-                </li>
-                {% else %}
-                <li>Места не добавлены</li>
-                {% endfor %}
-            </ul>
-        </div>
-
-        <div class="panel">
-            <h3>Проживание</h3>
-
-            <ul>
-                {% for stay in stays %}
-                <li>
-                    {{ stay.name }}
-
-                    <small>
-                        Заезд:
-                        {{ format_display(stay.check_in) }}
-                    </small>
-
-                    <small>
-                        Выезд:
-                        {{ format_display(stay.check_out) }}
-                    </small>
-                </li>
-                {% else %}
-                <li>Проживание не запланировано</li>
-                {% endfor %}
-            </ul>
-        </div>
-
-        <div class="panel">
-            <h3>Питание</h3>
-
-            <ul>
-                {% for meal in meals %}
-                <li>
-                    {{ meal.name }}
-                    <small>
-                        {{ format_display(meal.eaten_on) }}
-                        — {{ meal.meal_type }}
-                    </small>
-                </li>
-                {% else %}
-                <li>Питание не запланировано</li>
-                {% endfor %}
-            </ul>
-        </div>
-
-    </div>
-
-</main>
-
-<!-- ПРОСМОТР ТАБЛИЦЫ -->
-
-{% elif page == "list" %}
-
-<main>
-
-    <div class="page-top">
-
-        <h2>{{ config.title }}</h2>
-
-        <a class="btn"
-           href="{{ url_for(
-               'add_record',
-               table=current_table
-           ) }}">
-            + Добавить запись
-        </a>
-
-    </div>
-
-    {% if error %}
-    <div class="error">
-        {{ error }}
-    </div>
-    {% endif %}
-
-    <div class="panel">
-
-        <div class="table-wrap">
-
-            <table>
-
-                <thead>
-                    <tr>
-                        {% for name, field in config.fields.items() %}
-                        <th>{{ field[0] }}</th>
-                        {% endfor %}
-
-                        <th>Действия</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    {% for record in records %}
-
-                    <tr>
-
-                        {% for name, field in config.fields.items() %}
-
-                        <td>
-                            {% if field[1].startswith('fk:') %}
-
-                                {{ display_maps.get(
-                                    field[1].split(':')[1], {}
-                                ).get(
-                                    record[name]|string,
-                                    record[name]
-                                ) }}
-
-                            {% else %}
-
-                                {{ format_display(record[name]) }}
-
-                            {% endif %}
-                        </td>
-
-                        {% endfor %}
-
-                        <td>
-                            <div class="actions">
-
-                                <a class="btn btn-edit"
-                                   href="{{ url_for(
-                                       'edit_record',
-                                       table=current_table,
-                                       pk=get_primary_values(
-                                           record,
-                                           config
-                                       )
-                                   ) }}">
-                                    Изменить
-                                </a>
-
-                                <form
-                                    method="POST"
-                                    action="{{ url_for(
-                                        'delete_record',
-                                        table=current_table,
-                                        pk=get_primary_values(
-                                            record,
-                                            config
-                                        )
-                                    ) }}"
-                                    onsubmit="return confirm(
-                                        'Вы действительно хотите удалить запись?'
-                                    )">
-
-                                    <input
-                                        type="hidden"
-                                        name="csrf"
-                                        value="{{ csrf_token }}">
-
-                                    <button
-                                        type="submit"
-                                        class="btn btn-delete">
-                                        Удалить
-                                    </button>
-                                </form>
-
-                            </div>
-                        </td>
-
-                    </tr>
-
-                    {% else %}
-
-                    <tr>
-                        <td colspan="{{ config.fields|length + 1 }}">
-                            Нет записей
-                        </td>
-                    </tr>
-
-                    {% endfor %}
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </div>
-
-</main>
-
-<!-- ФОРМА ДОБАВЛЕНИЯ И РЕДАКТИРОВАНИЯ -->
-
-{% elif page == "form" %}
-
-<main>
-
-    <h2>{{ heading }}</h2>
-
-    <div class="panel form-panel">
-
-        {% if error %}
-        <div class="error">
-            {{ error }}
-        </div>
-        {% endif %}
-
-        <form method="POST">
-
-            <input
-                type="hidden"
-                name="csrf"
-                value="{{ csrf_token }}">
-
-            {% for name, field in config.fields.items() %}
-
-            {% if field[1] != "auto" %}
-
-            <div class="field">
-
-                <label for="{{ name }}">
-                    {{ field[0] }}
-                </label>
-
-                {% if field[1].startswith("fk:") %}
-
-                    {% set ref = field[1].split(":")[1] %}
-
-                    <select
-                        name="{{ name }}"
-                        id="{{ name }}"
-                        required>
-
-                        <option value="">
-                            Выберите значение
-                        </option>
-
-                        {% for option in options[ref] %}
-
-                        <option
-                            value="{{ option.id }}"
-                            {% if values.get(name, '')|string
-                                == option.id|string %}
-                                selected
-                            {% endif %}>
-                            {{ option.label }}
-                        </option>
-
-                        {% endfor %}
-
-                    </select>
-
-                {% elif field[1].startswith("choice:") %}
-
-                    <select
-                        name="{{ name }}"
-                        id="{{ name }}"
-                        required>
-
-                        <option value="">
-                            Выберите значение
-                        </option>
-
-                        {% for option in field[1][7:].split(",") %}
-
-                        <option
-                            value="{{ option }}"
-                            {% if values.get(name) == option %}
-                                selected
-                            {% endif %}>
-                            {{ option }}
-                        </option>
-
-                        {% endfor %}
-
-                    </select>
-
-                {% else %}
-
-                    <input
-                        type="{{ field[1] }}"
-                        name="{{ name }}"
-                        id="{{ name }}"
-                        value="{{ values.get(name, '') }}"
-                        required>
-
-                {% endif %}
-
-            </div>
-
-            {% endif %}
-            {% endfor %}
-
-            <div class="form-actions">
-
-                <button
-                    class="btn"
-                    type="submit">
-                    Сохранить
-                </button>
-
-                <a class="btn btn-back"
-                   href="{{ url_for(
-                       'list_records',
-                       table=current_table
-                   ) }}">
-                    Отмена
-                </a>
-
-            </div>
-
-        </form>
-
-    </div>
-
-</main>
-
-{% endif %}
-
-</body>
-</html>
-"""
-
-
-# ==========================================
-# ОТОБРАЖЕНИЕ СТРАНИЦ
+# ОТОБРАЖЕНИЕ HTML-ШАБЛОНОВ
 # ==========================================
 
 def render_page(**context):
     context.setdefault("current_table", "")
     context.setdefault("error", None)
 
-    return render_template_string(
-        HTML,
+    return render_template(
+        "index.html",
         **context
     )
 
@@ -1489,7 +420,7 @@ def home():
                     """,
                     (
                         f"%{search}%",
-                        f"%{search}%"
+                        f"%{search}%",
                     )
                 )
                 places = cursor.fetchall()
@@ -1498,7 +429,7 @@ def home():
         page="home",
         search=search,
         trips=trips,
-        places=places
+        places=places,
     )
 
 
@@ -1511,7 +442,6 @@ def trip_detail(trip_id):
     with get_db() as conn:
         with conn.cursor() as cursor:
 
-            # Информация о поездке
             cursor.execute(
                 """
                 SELECT *
@@ -1525,7 +455,6 @@ def trip_detail(trip_id):
             if trip is None:
                 abort(404, "Поездка не найдена")
 
-            # Участники поездки
             cursor.execute(
                 """
                 SELECT
@@ -1547,7 +476,6 @@ def trip_detail(trip_id):
             )
             members = cursor.fetchall()
 
-            # Места посещения
             cursor.execute(
                 """
                 SELECT
@@ -1558,15 +486,12 @@ def trip_detail(trip_id):
                 JOIN places p
                     ON p.id = v.place_id
                 WHERE v.trip_id = %s
-                ORDER BY
-                    v.visited_on,
-                    p.name
+                ORDER BY v.visited_on, p.name
                 """,
                 (trip_id,)
             )
             visits = cursor.fetchall()
 
-            # Проживание
             cursor.execute(
                 """
                 SELECT
@@ -1583,7 +508,6 @@ def trip_detail(trip_id):
             )
             stays = cursor.fetchall()
 
-            # Питание
             cursor.execute(
                 """
                 SELECT
@@ -1606,7 +530,7 @@ def trip_detail(trip_id):
         members=members,
         visits=visits,
         stays=stays,
-        meals=meals
+        meals=meals,
     )
 
 
@@ -1621,7 +545,7 @@ def show_table(table, error=None):
         "SELECT * FROM {} ORDER BY {}"
     ).format(
         sql.Identifier(table),
-        sql_columns(config["pk"])
+        sql_columns(config["pk"]),
     )
 
     with get_db() as conn:
@@ -1637,7 +561,7 @@ def show_table(table, error=None):
         config=config,
         records=records,
         display_maps=get_display_maps(options),
-        error=error
+        error=error,
     )
 
 
@@ -1669,8 +593,7 @@ def add_record(table):
             names = list(values.keys())
 
             placeholders = sql.SQL(", ").join(
-                sql.Placeholder()
-                for _ in names
+                sql.Placeholder() for _ in names
             )
 
             query = sql.SQL(
@@ -1678,7 +601,7 @@ def add_record(table):
             ).format(
                 sql.Identifier(table),
                 sql_columns(names),
-                placeholders
+                placeholders,
             )
 
             try:
@@ -1686,7 +609,7 @@ def add_record(table):
                     with conn.cursor() as cursor:
                         cursor.execute(
                             query,
-                            [values[name] for name in names]
+                            [values[name] for name in names],
                         )
 
                 return redirect(
@@ -1703,7 +626,7 @@ def add_record(table):
         heading="Добавление записи",
         values=values,
         options=get_options(),
-        error=error
+        error=error,
     )
 
 
@@ -1753,12 +676,11 @@ def edit_record(table):
             ).format(
                 sql.Identifier(table),
                 assignments,
-                sql_primary_key(config["pk"])
+                sql_primary_key(config["pk"]),
             )
 
             parameters = (
-                [values[name] for name in names]
-                + keys
+                [values[name] for name in names] + keys
             )
 
             try:
@@ -1780,7 +702,7 @@ def edit_record(table):
         heading="Редактирование записи",
         values=values,
         options=get_options(),
-        error=error
+        error=error,
     )
 
 
@@ -1802,7 +724,7 @@ def delete_record(table):
         "DELETE FROM {} WHERE {}"
     ).format(
         sql.Identifier(table),
-        sql_primary_key(config["pk"])
+        sql_primary_key(config["pk"]),
     )
 
     try:
@@ -1813,7 +735,7 @@ def delete_record(table):
     except psycopg.Error as error_db:
         return show_table(
             table,
-            error=database_error(error_db)
+            error=database_error(error_db),
         ), 409
 
     return redirect(
@@ -1830,7 +752,7 @@ def not_found(error):
     return (
         "<h2>Страница не найдена</h2>"
         "<p><a href='/'>Вернуться на главную</a></p>",
-        404
+        404,
     )
 
 
@@ -1842,5 +764,5 @@ if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
         port=5000,
-        debug=True
+        debug=True,
     )

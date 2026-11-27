@@ -1,0 +1,545 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Family Travel — Семейные путешествия</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<!-- Шапка сайта -->
+
+<header>
+    <div class="header-inner">
+        <a href="{{ url_for('home') }}" class="logo">
+            <span>●</span> Family Travel
+        </a>
+
+        <div class="header-description">
+            Планирование семейных поездок
+        </div>
+    </div>
+</header>
+
+
+<!-- Меню -->
+
+<nav>
+    <div class="nav-inner">
+        <a href="{{ url_for('home') }}"
+           class="{{ 'active' if page == 'home' else '' }}">
+            Главная
+        </a>
+
+        {% for name, config in tables.items() %}
+        <a href="{{ url_for('list_records', table=name) }}"
+           class="{{ 'active' if current_table == name else '' }}">
+            {{ config.title }}
+        </a>
+        {% endfor %}
+    </div>
+</nav>
+
+
+<!-- Главная страница -->
+
+{% if page == "home" %}
+
+<section class="hero">
+    <h1>Планируем путешествия вместе</h1>
+
+    <p>
+        Поездки, участники и интересные места
+        в одном приложении
+    </p>
+
+    <!-- Категории -->
+
+    <div class="categories">
+        <a href="{{ url_for('list_records', table='trips') }}"
+           class="category">
+            <span class="category-icon">✈</span>
+            Поездки
+        </a>
+
+        <a href="{{ url_for('list_records', table='users') }}"
+           class="category">
+            <span class="category-icon">♙</span>
+            Участники
+        </a>
+
+        <a href="{{ url_for('list_records', table='places') }}"
+           class="category">
+            <span class="category-icon">⌖</span>
+            Места
+        </a>
+
+        <a href="{{ url_for('list_records', table='lodgings') }}"
+           class="category">
+            <span class="category-icon">▣</span>
+            Гостиницы
+        </a>
+
+        <a href="{{ url_for('list_records', table='eateries') }}"
+           class="category">
+            <span class="category-icon">☕</span>
+            Питание
+        </a>
+    </div>
+
+    <!-- Поиск -->
+
+    <form class="search-box"
+          method="GET"
+          action="{{ url_for('home') }}">
+        <input
+            type="search"
+            name="q"
+            value="{{ search }}"
+            placeholder="Найти поездку или место..."
+            aria-label="Поиск поездок и мест"
+        >
+
+        <button type="submit" class="search-button">
+            Найти
+        </button>
+    </form>
+</section>
+
+
+<!-- Карточки поездок -->
+
+<main>
+    {% if search %}
+        <h2>Результаты поиска: {{ search }}</h2>
+    {% else %}
+        <h2>Наши семейные поездки</h2>
+    {% endif %}
+
+    <div class="trip-grid">
+        {% for trip in trips %}
+        <div class="trip-card">
+
+            <!-- Выбор фотографии -->
+
+            {% set is_abkhazia = 'Абхаз' in trip.title %}
+
+            {% if is_abkhazia %}
+                {% set photo = 'images/abkhazia.png' %}
+            {% else %}
+                {% set photo = 'images/sochi.png' %}
+            {% endif %}
+
+            <!-- Фото поездки -->
+
+            <div
+                class="trip-image"
+                style="
+                    background-image:
+                        linear-gradient(
+                            rgba(124, 161, 197, 0.1),
+                            rgba(121, 153, 200, 0.65)
+                        ),
+                        url('{{ url_for('static', filename=photo) }}');
+                "
+            >
+                <h3>{{ trip.title }}</h3>
+            </div>
+
+            <!-- Информация о поездке -->
+
+            <div class="trip-info">
+                <p>
+                    Даты:
+                    {{ format_display(trip.starts_on) }}
+                    —
+                    {{ format_display(trip.ends_on) }}
+                </p>
+
+                <p>Участников: {{ trip.members }}</p>
+
+                <a class="btn"
+                   href="{{ url_for('trip_detail', trip_id=trip.id) }}">
+                    Подробнее о поездке
+                </a>
+            </div>
+        </div>
+
+        {% else %}
+        <div class="panel">
+            Поездки не найдены.
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Результаты поиска мест -->
+
+    {% if search %}
+    <div class="panel search-results">
+        <h3>Найденные места</h3>
+
+        {% for place in places %}
+        <p>
+            <b>{{ place.name }}</b>
+            — {{ place.city }}
+        </p>
+        {% else %}
+        <p>Места не найдены.</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+</main>
+
+
+<!-- Страница поездки -->
+
+{% elif page == "detail" %}
+
+<main>
+    <a class="btn btn-back" href="{{ url_for('home') }}">
+        Назад к поездкам
+    </a>
+
+    <!-- Название и даты -->
+
+    <div class="panel detail-heading">
+        <h2>{{ trip.title }}</h2>
+
+        <p>
+            {{ format_display(trip.starts_on) }}
+            —
+            {{ format_display(trip.ends_on) }}
+        </p>
+    </div>
+
+    <div class="detail-grid">
+
+        <!-- Участники -->
+
+        <div class="panel">
+            <h3>Участники поездки</h3>
+
+            <ul>
+                {% for person in members %}
+                <li>
+                    {{ person.name }}
+                    <small>{{ person.role }}</small>
+                </li>
+                {% else %}
+                <li>Участники не добавлены</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Места посещения -->
+
+        <div class="panel">
+            <h3>Места посещения</h3>
+
+            <ul>
+                {% for visit in visits %}
+                <li>
+                    {{ visit.name }}
+
+                    <small>
+                        {{ format_display(visit.visited_on) }}
+                        — {{ visit.city }}
+                    </small>
+                </li>
+                {% else %}
+                <li>Места не добавлены</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Проживание -->
+
+        <div class="panel">
+            <h3>Проживание</h3>
+
+            <ul>
+                {% for stay in stays %}
+                <li>
+                    {{ stay.name }}
+
+                    <small>
+                        Заезд:
+                        {{ format_display(stay.check_in) }}
+                    </small>
+
+                    <small>
+                        Выезд:
+                        {{ format_display(stay.check_out) }}
+                    </small>
+                </li>
+                {% else %}
+                <li>Проживание не запланировано</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Питание -->
+
+        <div class="panel">
+            <h3>Питание</h3>
+
+            <ul>
+                {% for meal in meals %}
+                <li>
+                    {{ meal.name }}
+
+                    <small>
+                        {{ format_display(meal.eaten_on) }}
+                        — {{ meal.meal_type }}
+                    </small>
+                </li>
+                {% else %}
+                <li>Питание не запланировано</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</main>
+
+
+<!-- Просмотр таблицы -->
+
+{% elif page == "list" %}
+
+<main>
+    <div class="page-top">
+        <h2>{{ config.title }}</h2>
+
+        <a class="btn"
+           href="{{ url_for('add_record', table=current_table) }}">
+            + Добавить запись
+        </a>
+    </div>
+
+    <!-- Сообщение об ошибке -->
+
+    {% if error %}
+    <div class="error">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- Данные таблицы -->
+
+    <div class="panel">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        {% for name, field in config.fields.items() %}
+                        <th>{{ field[0] }}</th>
+                        {% endfor %}
+
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+
+                        <!-- Значения полей -->
+
+                        {% for name, field in config.fields.items() %}
+                        <td>
+                            {% if field[1].startswith('fk:') %}
+                                {{ display_maps.get(
+                                    field[1].split(':')[1], {}
+                                ).get(
+                                    record[name]|string,
+                                    record[name]
+                                ) }}
+                            {% else %}
+                                {{ format_display(record[name]) }}
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+
+                        <!-- Кнопки изменения и удаления -->
+
+                        <td>
+                            <div class="actions">
+                                <a
+                                    class="btn btn-edit"
+                                    href="{{ url_for(
+                                        'edit_record',
+                                        table=current_table,
+                                        pk=get_primary_values(record, config)
+                                    ) }}"
+                                >
+                                    Изменить
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'delete_record',
+                                        table=current_table,
+                                        pk=get_primary_values(record, config)
+                                    ) }}"
+                                    onsubmit="return confirm('Вы действительно хотите удалить запись?')"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="csrf"
+                                        value="{{ csrf_token }}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-delete"
+                                    >
+                                        Удалить
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="{{ config.fields|length + 1 }}">
+                            Нет записей
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+
+<!-- Форма добавления и изменения -->
+
+{% elif page == "form" %}
+
+<main>
+    <h2>{{ heading }}</h2>
+
+    <div class="panel form-panel">
+
+        <!-- Сообщение об ошибке -->
+
+        {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST">
+
+            <!-- Защита формы -->
+
+            <input
+                type="hidden"
+                name="csrf"
+                value="{{ csrf_token }}"
+            >
+
+            <!-- Поля формы -->
+
+            {% for name, field in config.fields.items() %}
+            {% if field[1] != "auto" %}
+
+            <div class="field">
+                <label for="{{ name }}">
+                    {{ field[0] }}
+                </label>
+
+                <!-- Список связанных записей -->
+
+                {% if field[1].startswith("fk:") %}
+                    {% set ref = field[1].split(":")[1] %}
+
+                    <select name="{{ name }}"
+                            id="{{ name }}"
+                            required>
+                        <option value="">
+                            Выберите значение
+                        </option>
+
+                        {% for option in options[ref] %}
+                        <option
+                            value="{{ option.id }}"
+                            {% if values.get(name, '')|string == option.id|string %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ option.label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                <!-- Выбор из списка -->
+
+                {% elif field[1].startswith("choice:") %}
+                    <select name="{{ name }}"
+                            id="{{ name }}"
+                            required>
+                        <option value="">
+                            Выберите значение
+                        </option>
+
+                        {% for option in field[1][7:].split(",") %}
+                        <option
+                            value="{{ option }}"
+                            {% if values.get(name) == option %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ option }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                <!-- Обычное поле -->
+
+                {% else %}
+                    <input
+                        type="{{ field[1] }}"
+                        name="{{ name }}"
+                        id="{{ name }}"
+                        value="{{ values.get(name, '') }}"
+                        required
+                    >
+                {% endif %}
+            </div>
+
+            {% endif %}
+            {% endfor %}
+
+            <!-- Кнопки формы -->
+
+            <div class="form-actions">
+                <button class="btn" type="submit">
+                    Сохранить
+                </button>
+
+                <a
+                    class="btn btn-back"
+                    href="{{ url_for(
+                        'list_records',
+                        table=current_table
+                    ) }}"
+                >
+                    Отмена
+                </a>
+            </div>
+        </form>
+    </div>
+</main>
+
+{% endif %}
+
+</body>
+</html>

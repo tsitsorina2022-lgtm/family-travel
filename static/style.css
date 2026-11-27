@@ -1,0 +1,453 @@
+
+/* Общие настройки */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #242424;
+    background: #f5f5f5;
+}
+
+a {
+    text-decoration: none;
+}
+
+button,
+input,
+select {
+    font-family: inherit;
+}
+
+
+/* Шапка сайта */
+
+header {
+    background: #1e1e22;
+    padding: 20px 5%;
+    color: white;
+}
+
+.header-inner {
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: white;
+}
+
+.logo span {
+    color: #ffcc00;
+}
+
+.header-description {
+    color: #aaaaaa;
+    font-size: 12px;
+}
+
+
+/* Меню */
+
+nav {
+    background: #29292e;
+    padding: 10px 5%;
+}
+
+.nav-inner {
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+nav a {
+    display: inline-block;
+    padding: 9px 12px;
+    border-radius: 7px;
+    color: #eeeeee;
+    font-size: 13px;
+}
+
+nav a:hover,
+nav a.active {
+    background: #414147;
+    color: white;
+}
+
+
+/* Главная страница */
+
+.hero {
+    background: #1e1e22;
+    color: white;
+    padding: 45px 20px 65px;
+    text-align: center;
+}
+
+.hero h1 {
+    margin: 0 0 12px;
+    font-size: 34px;
+}
+
+.hero p {
+    margin-bottom: 35px;
+    color: #aaaaaa;
+    font-size: 15px;
+}
+
+
+/* Категории */
+
+.categories {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin-bottom: 35px;
+}
+
+.category {
+    color: white;
+    text-align: center;
+    font-size: 13px;
+}
+
+.category-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 65px;
+    height: 60px;
+    margin: 0 auto 10px;
+    border-radius: 12px;
+    background: #33333a;
+    font-size: 25px;
+}
+
+.category:hover .category-icon {
+    background: #45454d;
+}
+
+
+/* Поиск */
+
+.search-box {
+    display: flex;
+    align-items: stretch;
+    max-width: 850px;
+    margin: auto;
+    padding: 6px;
+    gap: 8px;
+    border-radius: 35px;
+    background: #34343a;
+}
+
+.search-box input {
+    flex: 1;
+    min-width: 0;
+    padding: 15px 22px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: white;
+    font-size: 15px;
+}
+
+.search-box input::placeholder {
+    color: #aaaaaa;
+}
+
+
+/* Кнопки */
+
+.btn,
+.search-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 30px;
+    background: #ffcc00;
+    color: #171717;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.btn:hover,
+.search-button:hover {
+    background: #f0b900;
+    color: #171717;
+}
+
+.btn-edit {
+    background: #ffcc00;
+    color: #171717;
+}
+
+.btn-delete {
+    background: #ffcc00;
+    color: #a12a2a;
+}
+
+.btn-delete:hover {
+    background: #f0b900;
+    color: #a12a2a;
+}
+
+.btn-back {
+    background: #eeeeee;
+    color: #333333;
+}
+
+.btn-back:hover {
+    background: #dddddd;
+    color: #333333;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.actions .btn {
+    min-height: 38px;
+    padding: 9px 18px;
+    font-size: 13px;
+}
+
+.actions form {
+    margin: 0;
+}
+
+
+/* Основное содержимое */
+
+main {
+    max-width: 1200px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+h2 {
+    margin: 0 0 22px;
+    font-size: 24px;
+}
+
+h3 {
+    margin: 0 0 12px;
+    font-size: 18px;
+}
+
+.panel {
+    padding: 23px;
+    margin-bottom: 20px;
+    border: 1px solid #e2e2e2;
+    border-radius: 12px;
+    background: white;
+}
+
+
+/* Карточки поездок */
+
+.trip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.trip-card {
+    overflow: hidden;
+    border: 1px solid #dddddd;
+    border-radius: 12px;
+    background: white;
+}
+
+.trip-image {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 220px;
+    padding: 25px;
+    background-color: #316e82;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: white;
+}
+
+.trip-image.abkhazia {
+    background-color: #477c6f;
+}
+
+.trip-image h3 {
+    margin: 0;
+    color: white;
+    font-size: 23px;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+}
+
+.trip-info {
+    padding: 20px;
+}
+
+.trip-info p {
+    margin: 0 0 12px;
+    color: #555555;
+}
+
+.trip-info .btn {
+    margin-top: 8px;
+}
+
+
+/* Таблицы */
+
+.page-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.page-top h2 {
+    margin: 0;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+th,
+td {
+    padding: 12px;
+    border: 1px solid #dddddd;
+    text-align: left;
+    white-space: nowrap;
+}
+
+th {
+    background: #f1f1f1;
+    font-weight: 600;
+}
+
+tbody tr:nth-child(even) {
+    background: #fafafa;
+}
+
+tbody tr:hover {
+    background: #f5f5f5;
+}
+
+
+/* Формы */
+
+.form-panel {
+    max-width: 650px;
+}
+
+.field {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+}
+
+.field input,
+.field select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #bbbbbb;
+    border-radius: 7px;
+    background: white;
+    font-size: 14px;
+}
+
+.field input:focus,
+.field select:focus {
+    outline: none;
+    border-color: #e0b500;
+    box-shadow: 0 0 0 3px #ffcc0030;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+
+/* Ошибки */
+
+.error {
+    padding: 15px;
+    margin-bottom: 20px;
+    border: 1px solid #f1cccc;
+    border-radius: 8px;
+    background: #ffeded;
+    color: #a52c2c;
+}
+
+
+/* Информация о поездке */
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.detail-grid ul {
+    padding-left: 20px;
+}
+
+.detail-grid li {
+    margin-bottom: 12px;
+}
+
+.detail-grid small {
+    display: block;
+    margin-top: 4px;
+    color: #777777;
+}
+
+.detail-heading {
+    margin-top: 22px;
+}
+
+.search-results {
+    margin-top: 22px;
+}
